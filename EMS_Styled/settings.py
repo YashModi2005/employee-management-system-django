@@ -44,6 +44,15 @@ if not SECRET_KEY:
 ALLOWED_HOSTS = env_list("DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1" if DEBUG else "")
 CSRF_TRUSTED_ORIGINS = env_list("DJANGO_CSRF_TRUSTED_ORIGINS")
 
+# On Vercel, also accept this deployment's own *.vercel.app addresses
+# (Vercel sets these variables automatically; they have no "https://").
+ON_VERCEL = bool(os.environ.get("VERCEL"))
+for _var in ("VERCEL_URL", "VERCEL_BRANCH_URL", "VERCEL_PROJECT_PRODUCTION_URL"):
+    _host = os.environ.get(_var)
+    if _host and _host not in ALLOWED_HOSTS:
+        ALLOWED_HOSTS.append(_host)
+        CSRF_TRUSTED_ORIGINS.append(f"https://{_host}")
+
 INSTALLED_APPS = [
     "django.contrib.admin",
     "django.contrib.auth",
@@ -68,9 +77,11 @@ MIDDLEWARE = [
     "axes.middleware.AxesMiddleware",
 ]
 
-if not DEBUG:
-    # Serves the collected CSS/JS files in production without a separate web
-    # server. (In development, `runserver` serves them itself.)
+# WhiteNoise serves the collected CSS/JS in production (Docker / a plain server).
+# Not on Vercel, whose CDN serves the files that `collectstatic` produces at build time;
+# not in development either, where `runserver` serves them.
+USE_WHITENOISE = env_bool("DJANGO_WHITENOISE", not DEBUG and not ON_VERCEL)
+if USE_WHITENOISE:
     MIDDLEWARE.insert(1, "whitenoise.middleware.WhiteNoiseMiddleware")
 
 AUTHENTICATION_BACKENDS = [
@@ -106,8 +117,15 @@ if os.environ.get("DATABASE_URL"):
     import dj_database_url
 
     DATABASES = {
-        "default": dj_database_url.config(conn_max_age=600, conn_health_checks=True),
+        "default": dj_database_url.config(
+            # Serverless (Vercel) should not hold connections open between requests: set 0 there.
+            conn_max_age=int(os.environ.get("DJANGO_CONN_MAX_AGE", "0" if ON_VERCEL else "600")),
+            conn_health_checks=True,
+        ),
     }
+    # Connection poolers in "transaction" mode (Neon's pooled URL, PgBouncer) don't
+    # support server-side cursors; Django's docs say to turn them off.
+    DATABASES["default"]["DISABLE_SERVER_SIDE_CURSORS"] = env_bool("DJANGO_DB_POOLED", ON_VERCEL)
 else:
     DATABASES = {
         "default": {
@@ -152,8 +170,10 @@ CSRF_COOKIE_SECURE = SESSION_COOKIE_SECURE
 # Start small; raise to 31536000 (1 year) once HTTPS is confirmed working.
 SECURE_HSTS_SECONDS = int(os.environ.get("DJANGO_HSTS_SECONDS", "0"))
 # Set to True only when running behind a proxy (Nginx, Render, etc.) that sets X-Forwarded-Proto.
-if env_bool("DJANGO_BEHIND_PROXY", False):
+if env_bool("DJANGO_BEHIND_PROXY", ON_VERCEL):
     SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+    # Lock out attackers by their real IP (set by the proxy), not the proxy's own IP.
+    AXES_CLIENT_IP_CALLABLE = "employees.net.client_ip"
 
 # --- I18N / static ----------------------------------------------------------
 
@@ -171,9 +191,9 @@ STORAGES = {
     # In production, files get compressed and fingerprinted by `collectstatic`
     # so browsers can cache them safely. Development uses plain files.
     "staticfiles": {
-        "BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"
-        if DEBUG
-        else "whitenoise.storage.CompressedManifestStaticFilesStorage",
+        "BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage"
+        if USE_WHITENOISE
+        else "django.contrib.staticfiles.storage.StaticFilesStorage",
     },
 }
 
