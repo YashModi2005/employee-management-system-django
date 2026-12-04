@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+{% block title %}My Attendance{% endblock %}
+{% block content %}
+<h3 class="mb-3">My Attendance</h3>
+
+<div class="row mb-4">
+  <div class="col-md-6">
+    {% include "includes/check_in_card.html" with next_page="attendance_my" %}
+  </div>
+</div>
+
+<div class="card shadow-sm p-3">
+  <h5 class="mb-3">Last 30 days</h5>
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead class="table-light"><tr><th>Date</th><th>Check in</th><th>Check out</th><th>Hours</th></tr></thead>
+      <tbody>
+        {% for r in records %}
+        <tr>
+          <td>{{ r.date|date:"D, d M Y" }}</td>
+          <td>{{ r.check_in|time:"H:i" }}</td>
+          <td>{{ r.check_out|time:"H:i"|default:"—" }}</td>
+          <td>{{ r.hours_worked|default_if_none:"—" }}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="4" class="text-center text-muted">No attendance in the last 30 days.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

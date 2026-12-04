@@ -1,0 +1,149 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>{% block title %}Employee Management System | EMS{% endblock %}</title>
+
+  <!-- Bootstrap -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- Bootstrap Icons -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+  <!-- Custom CSS -->
+  <link rel="stylesheet" href="{% static 'css/style.css' %}">
+  <style>
+    body {
+      font-family: 'Poppins', sans-serif;
+      background-color: #f8f9fa;
+    }
+    .hero {
+      background: linear-gradient(135deg, #6c63ff, #5bc0de);
+      color: white;
+      padding: 80px 20px;
+      border-radius: 20px;
+      text-align: center;
+      margin-bottom: 40px;
+    }
+    .hero h1 {
+      font-weight: 700;
+      font-size: 2.8rem;
+    }
+    .hero p {
+      font-size: 1.1rem;
+    }
+    .feature-card {
+      border-radius: 15px;
+      transition: all 0.3s ease-in-out;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    }
+    .feature-card:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+    }
+    footer {
+      margin-top: 50px;
+      padding: 20px;
+      background: #343a40;
+      color: #ccc;
+      text-align: center;
+      border-radius: 12px;
+    }
+  </style>
+</head>
+<body>
+<!-- Navbar -->
+<nav class="navbar navbar-expand-lg navbar-light bg-light shadow-sm">
+  <div class="container-fluid">
+    <!-- Brand / Logo -->
+    <a class="navbar-brand fw-bold" href="{% url 'role_select' %}">EMS</a>
+
+    <!-- Hamburger button for mobile -->
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav"
+      aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+
+    <!-- Navbar links -->
+    <div class="collapse navbar-collapse" id="navbarNav">
+      {% if user.is_authenticated %}
+      <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+        {% if nav_is_admin %}
+          <li class="nav-item"><a class="nav-link" href="{% url 'admin_dashboard' %}">Dashboard</a></li>
+        {% elif nav_is_manager %}
+          <li class="nav-item"><a class="nav-link" href="{% url 'manager_dashboard' %}">Dashboard</a></li>
+        {% elif nav_is_employee %}
+          <li class="nav-item"><a class="nav-link" href="{% url 'employee_dashboard' %}">My Profile</a></li>
+        {% endif %}
+        {% if nav_is_employee %}
+          <li class="nav-item"><a class="nav-link" href="{% url 'leave_my' %}">My Leave</a></li>
+          <li class="nav-item"><a class="nav-link" href="{% url 'attendance_my' %}">My Attendance</a></li>
+        {% endif %}
+        {% if perms.employees.approve_leaverequest %}
+          <li class="nav-item"><a class="nav-link" href="{% url 'leave_manage' %}">Leave Requests</a></li>
+        {% endif %}
+        {% if perms.employees.view_attendance %}
+          <li class="nav-item"><a class="nav-link" href="{% url 'attendance_team' %}">Team Attendance</a></li>
+        {% endif %}
+      </ul>
+      {% endif %}
+      <ul class="navbar-nav ms-auto mb-2 mb-lg-0">
+        {% if user.is_authenticated %}
+          <li class="nav-item dropdown">
+            <a class="nav-link dropdown-toggle" href="#" id="userDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+              {{ user.username }}
+            </a>
+            <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="userDropdown">
+              <li><a class="dropdown-item" href="{% url 'password_change' %}">Change password</a></li>
+              <li><hr class="dropdown-divider"></li>
+              <li>
+                <form method="post" action="{% url 'logout' %}">
+                  {% csrf_token %}
+                  <button class="dropdown-item" type="submit">Logout</button>
+                </form>
+              </li>
+            </ul>
+          </li>
+        {% else %}
+          <li class="nav-item">
+            <a class="nav-link" href="{% url 'manager_login' %}">Manager Login</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="{% url 'employee_login' %}">Employee Login</a>
+          </li>
+        {% endif %}
+      </ul>
+    </div>
+  </div>
+</nav>
+
+
+  {% block hero %}{% endblock %}
+
+  <!-- Messages -->
+  <div class="container mt-4">
+    {% if messages %}
+      {% for m in messages %}
+        <div class="alert {% if m.tags == 'error' %}alert-danger{% elif m.tags == 'success' %}alert-success{% else %}alert-info{% endif %}">
+          {{ m }}
+        </div>
+      {% endfor %}
+    {% endif %}
+  </div>
+
+  <!-- Content Block -->
+  <div class="container">
+    {% block content %}{% endblock %}
+  </div>
+
+  <!-- Footer -->
+  <footer>
+    Employee Management System • All rights reserved © {% now "Y" %}
+  </footer>
+
+  <!-- Bootstrap JS -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

@@ -1,0 +1,56 @@
+{% extends 'base.html' %}
+{% block title %}Team Attendance{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <h3 class="mb-0">Team Attendance — {{ day|date:"D, d M Y" }}</h3>
+  <a class="btn btn-outline-success" href="{% url 'export_attendance' %}?month={{ day|date:'Y-m' }}">
+    <i class="bi bi-file-earmark-excel me-1"></i>Export {{ day|date:"F Y" }}
+  </a>
+</div>
+
+<form method="get" class="d-flex flex-wrap gap-2 align-items-center mb-3">
+  <a class="btn btn-outline-secondary" href="?date={{ previous_day|date:'Y-m-d' }}{% if selected_department %}&department={{ selected_department }}{% endif %}">&larr;</a>
+  <input class="form-control" style="max-width:180px" type="date" name="date" value="{{ day|date:'Y-m-d' }}">
+  {% if departments %}
+  <select class="form-select" style="max-width:220px" name="department">
+    <option value="">All departments</option>
+    {% for d in departments %}
+      <option value="{{ d.id }}" {% if selected_department == d.id|stringformat:"s" %}selected{% endif %}>{{ d.name }}</option>
+    {% endfor %}
+  </select>
+  {% endif %}
+  <button class="btn btn-primary" type="submit">Show</button>
+  <a class="btn btn-outline-secondary" href="?date={{ next_day|date:'Y-m-d' }}{% if selected_department %}&department={{ selected_department }}{% endif %}">&rarr;</a>
+</form>
+
+<div class="row mb-3">
+  <div class="col-4"><div class="card text-center shadow-sm p-2"><small>Present</small><h4 class="mb-0 text-success">{{ counts.present }}</h4></div></div>
+  <div class="col-4"><div class="card text-center shadow-sm p-2"><small>On leave</small><h4 class="mb-0 text-primary">{{ counts.on_leave }}</h4></div></div>
+  <div class="col-4"><div class="card text-center shadow-sm p-2"><small>Absent</small><h4 class="mb-0 text-danger">{{ counts.absent }}</h4></div></div>
+</div>
+
+<div class="card shadow-sm p-3">
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead class="table-light">
+        <tr><th>Emp No</th><th>Name</th><th>Department</th><th>Status</th><th>Check in</th><th>Check out</th><th>Hours</th></tr>
+      </thead>
+      <tbody>
+        {% for row in rows %}
+        <tr>
+          <td>{{ row.employee.employee_no }}</td>
+          <td>{{ row.employee.user.first_name }}</td>
+          <td>{{ row.employee.department|default:"—" }}</td>
+          <td>{{ row.status }}</td>
+          <td>{{ row.record.check_in|time:"H:i"|default:"—" }}</td>
+          <td>{{ row.record.check_out|time:"H:i"|default:"—" }}</td>
+          <td>{{ row.record.hours_worked|default_if_none:"—" }}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="7" class="text-center text-muted">No employees.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

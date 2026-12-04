@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+{% block title %}Select Role{% endblock %}
+
+{% block hero %}
+<section class="hero container my-5">
+  <h1>Welcome to Employee Management System</h1>
+  <p class="mt-3">Manage employees, leave and attendance in one place.</p>
+</section>
+{% endblock %}
+
+{% block content %}
+<div class="hero-card glass-card"
+     style="max-width:800px;margin:0 auto;padding:36px;text-align:center;
+            background:linear-gradient(135deg,#667eea,#764ba2);border-radius:16px;">
+
+    <h1 style="font-size:2.4rem;margin-bottom:8px;color:#fff;">
+      Welcome to <span style="color:#ffd700;font-weight:700">EMS</span>
+    </h1>
+    <p class="small-muted" style="margin-bottom:22px;font-size:1.05rem;color:#f0f0f0;">
+      Choose your role to continue
+    </p>
+
+    <div style="display:flex;gap:18px;justify-content:center;margin-bottom:18px;flex-wrap:wrap;">
+      <!-- Admin Login -->
+      <a href="{% url 'admin_login' %}" class="btn btn-primary"
+        style="background:linear-gradient(90deg,#ff512f,#dd2476);color:#fff;
+                padding:14px 22px;border-radius:12px;font-weight:700;min-width:160px;">
+        <i class="bi bi-gear me-2"></i> Admin Login
+      </a>
+
+      <!-- Manager Login -->
+      <a href="{% url 'manager_login' %}" class="btn btn-primary"
+        style="background:linear-gradient(90deg,#6a11cb,#2575fc);color:#fff;
+                padding:14px 22px;border-radius:12px;font-weight:700;min-width:160px;">
+        <i class="bi bi-shield me-2"></i> Manager Login
+      </a>
+
+      <!-- Employee Login -->
+      <a href="{% url 'employee_login' %}" class="btn btn-primary"
+        style="background:linear-gradient(90deg,#9ca24b,#667eea);color:#fff;
+                padding:14px 22px;border-radius:12px;font-weight:700;min-width:160px;">
+        <i class="bi bi-person me-2"></i> Employee Login
+      </a>
+    </div>
+
+    <p style="margin-top:10px;color:#f0f0f0;" class="small">
+      Accounts are created by your administrator or manager.
+    </p>
+</div>
+{% endblock %}

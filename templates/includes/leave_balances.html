@@ -1,0 +1,19 @@
+{% comment %}Expects `balances` (from employees.leave.balances) and `year`.{% endcomment %}
+<div class="table-responsive">
+  <table class="table table-sm align-middle mb-0">
+    <thead class="table-light">
+      <tr><th>Leave type ({{ year }})</th><th>Allowed</th><th>Used</th><th>Pending</th><th>Remaining</th></tr>
+    </thead>
+    <tbody>
+      {% for b in balances %}
+      <tr>
+        <td>{{ b.leave_type }}</td>
+        <td>{{ b.allowance|default_if_none:"No limit" }}</td>
+        <td>{{ b.used }}</td>
+        <td>{{ b.pending }}</td>
+        <td class="fw-semibold">{{ b.remaining|default_if_none:"—" }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>

@@ -1,0 +1,70 @@
+{% extends 'base.html' %}
+{% block title %}Manager Dashboard{% endblock %}
+{% block content %}
+
+<!-- Stats Section -->
+<div class="row mb-4">
+  <div class="col-md-4">
+    <div class="card text-center shadow-sm p-3">
+      <h6>Total Employees</h6>
+      <h3>{{ total_employees }}</h3>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card text-center shadow-sm p-3">
+      <h6>Average Salary</h6>
+      <h3>₹ {{ avg_salary }}</h3>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card text-center shadow-sm p-3">
+      <h6>Department</h6>
+      <h3>{{ manager_dept }}</h3>
+    </div>
+  </div>
+</div>
+
+{% include "includes/pending_leave_banner.html" %}
+
+<!-- Employees Table -->
+<div class="card p-3 shadow-sm">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h3 class="mb-0">Employees</h3>
+    <div class="d-flex gap-2">
+      <a class="btn btn-outline-success" href="{% url 'export_employees' %}"><i class="bi bi-file-earmark-excel me-1"></i>Export</a>
+      <a class="btn btn-success" href="{% url 'add_employee' %}">+ Add Employee</a>
+    </div>
+  </div>
+  {% include "includes/search_box.html" %}
+  <div class="table-responsive">
+    <div class="table-wrap glass-card">
+      <table class="table table-hover align-middle">
+        <thead class="table-light">
+          <tr>
+            <th>Emp No</th><th>Name</th><th>Email</th><th>Department</th><th>Salary</th><th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for e in employees %}
+          <tr>
+            <td>{{ e.employee_no }}</td>
+            <td>{{ e.user.first_name }}</td>
+            <td>{{ e.user.email }}</td>
+            <td>{{ e.department.name }}</td>
+            <td>₹ {{ e.salary }}</td>
+            <td>
+              <a class="btn btn-sm btn-outline-primary" href="{% url 'edit_employee' e.id %}">Edit</a>
+              <a class="btn btn-sm btn-outline-danger" href="{% url 'delete_employee' e.id %}">Delete</a>
+            </td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="6" class="text-center text-muted">{% if query %}No employees match "{{ query }}".{% else %}No employees yet.{% endif %}</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  {% include "includes/pagination.html" with page=employees %}
+</div>
+
+{% endblock %}

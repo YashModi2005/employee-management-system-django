@@ -1,0 +1,55 @@
+{% extends 'base.html' %}
+{% block title %}My Profile{% endblock %}
+{% block content %}
+
+<div class="card border-0 shadow-lg rounded-4 p-5 mx-auto my-5 bg-white" style="max-width: 850px;">
+  <!-- Header -->
+  <div class="d-flex align-items-center border-bottom pb-4 mb-4">
+    <div class="rounded-circle d-flex align-items-center justify-content-center bg-primary text-white shadow-sm"
+         style="width:90px; height:90px;">
+      <i class="bi bi-person-fill" style="font-size:40px;"></i>
+    </div>
+    <div class="ms-4">
+      <h2 class="fw-bold text-primary mb-1">My Profile</h2>
+      <p class="text-muted mb-0">Employee Overview</p>
+    </div>
+  </div>
+
+  <!-- Profile Details -->
+  <div class="row g-4">
+    <div class="col-md-6">
+      <p class="fs-5 mb-2"><strong>Employee No:</strong> <span class="text-secondary">{{ profile.employee_no }}</span></p>
+      <p class="fs-5 mb-2"><strong>Name:</strong> <span class="text-secondary">{{ profile.user.first_name }}</span></p>
+      <p class="fs-5 mb-2"><strong>Email:</strong> <span class="text-secondary">{{ profile.user.email }}</span></p>
+      <p class="fs-5 mb-2"><strong>Department:</strong> <span class="text-secondary">{{ profile.department.name|default:"Not assigned" }}</span></p>
+    </div>
+
+    <!-- Salary Section -->
+    <div class="col-md-6 d-flex align-items-center justify-content-md-end justify-content-center">
+      <div class="p-4 rounded-3 shadow-sm border border-light text-center"
+           style="background-color:#f8f9fa; min-width:250px;">
+        <p class="text-muted mb-1"><strong>Salary</strong></p>
+        <h2 class="fw-bold text-success mb-0">₹ {{ profile.salary }}</h2>
+        <small class="text-muted">per month</small>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4 mx-auto mb-5" style="max-width: 850px;">
+  <div class="col-md-5">
+    {% include "includes/check_in_card.html" with next_page="employee_dashboard" %}
+  </div>
+  <div class="col-md-7">
+    <div class="card shadow-sm p-3 h-100">
+      <div class="d-flex justify-content-between align-items-center mb-2">
+        <h5 class="mb-0"><i class="bi bi-calendar-check me-2"></i>Leave</h5>
+        <a class="btn btn-sm btn-success" href="{% url 'leave_apply' %}">Apply</a>
+      </div>
+      {% include "includes/leave_balances.html" %}
+      <a class="small mt-2" href="{% url 'leave_my' %}">See my requests &rarr;</a>
+    </div>
+  </div>
+</div>
+
+{% endblock %}

@@ -1,0 +1,9 @@
+{% extends 'base.html' %}
+{% block title %}Access denied{% endblock %}
+{% block content %}
+<div class="card p-4 shadow-sm text-center mx-auto" style="max-width:600px;">
+  <h3 class="text-danger">Access denied</h3>
+  <p class="text-muted mb-3">You don't have permission to open this page.</p>
+  <a class="btn btn-primary" href="{% url 'role_select' %}">Go to home</a>
+</div>
+{% endblock %}

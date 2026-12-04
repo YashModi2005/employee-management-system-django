@@ -1,0 +1,39 @@
+# Runs the app with PostgreSQL.
+#   1. Fill in .env (see .env.example), including POSTGRES_PASSWORD.
+#   2. docker compose up -d --build
+#   3. docker compose exec web python manage.py createsuperuser
+# Put a reverse proxy with HTTPS (Nginx, Caddy, or your host's load balancer)
+# in front of port 8000 for real use.
+
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ems
+      POSTGRES_USER: ems
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ems -d ems"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  web:
+    build: .
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      DATABASE_URL: postgres://ems:${POSTGRES_PASSWORD}@db:5432/ems
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./backups:/app/backups
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  postgres_data:

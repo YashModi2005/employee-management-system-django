@@ -1,0 +1,176 @@
+{% extends 'base.html' %}
+{% block title %}Admin Dashboard{% endblock %}
+{% block content %}
+
+{% include "includes/pending_leave_banner.html" %}
+
+<!-- Employees Section -->
+<div class="card p-3 shadow-sm mb-4">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h3 class="mb-0">Employees</h3>
+    <div class="d-flex gap-2">
+      <a class="btn btn-outline-success" href="{% url 'export_employees' %}"><i class="bi bi-file-earmark-excel me-1"></i>Export</a>
+      <a class="btn btn-success" href="{% url 'add_employee' %}">+ Add Employee</a>
+    </div>
+  </div>
+  {% include "includes/search_box.html" %}
+  <div class="table-responsive">
+    <div class="table-wrap glass-card">
+      <table class="table table-hover align-middle">
+        <thead class="table-light">
+          <tr>
+            <th>Emp No</th><th>Name</th><th>Email</th><th>Salary</th><th>Department</th><th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for e in employees %}
+          <tr>
+            <td>{{ e.employee_no }}</td>
+            <td>{{ e.user.first_name }}</td>
+            <td>{{ e.user.email }}</td>
+            <td>₹ {{ e.salary }}</td>
+            <td>{{ e.department|default:"—" }}</td>
+            <td>
+              <a class="btn btn-sm btn-outline-primary" href="{% url 'edit_employee' e.id %}">Edit</a>
+              <a class="btn btn-sm btn-outline-danger" href="{% url 'delete_employee' e.id %}">Delete</a>
+            </td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="6" class="text-center text-muted">{% if query %}No employees match "{{ query }}".{% else %}No employees yet.{% endif %}</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  {% include "includes/pagination.html" with page=employees %}
+</div>
+
+<!-- Managers Section -->
+<div class="card p-3 shadow-sm">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h3 class="mb-0">Managers</h3>
+    <a class="btn btn-success" href="{% url 'add_manager' %}">+ Add Manager</a>
+  </div>
+  <div class="table-responsive">
+    <div class="table-wrap glass-card">
+      <table class="table table-hover align-middle">
+        <thead class="table-light">
+          <tr>
+            <th>Username</th><th>Name</th><th>Email</th><th>Department</th><th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for m in managers %}
+          <tr>
+            <td>{{ m.username }}</td>
+            <td>{{ m.first_name }}</td>
+            <td>{{ m.email }}</td>
+            <td>{{ m.managerprofile.department|default:"— not assigned —" }}</td>
+            <td>
+              <a class="btn btn-sm btn-outline-primary" href="{% url 'edit_manager' m.id %}">Edit</a>
+              <a class="btn btn-sm btn-outline-danger" href="{% url 'delete_manager' m.id %}">Delete</a>
+            </td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="5" class="text-center text-muted">No managers yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- Departments Section -->
+<div class="card p-3 shadow-sm mt-4">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h3 class="mb-0">Departments</h3>
+    <a class="btn btn-success" href="{% url 'add_department' %}">+ Add Department</a>
+  </div>
+  <div class="table-responsive">
+    <div class="table-wrap glass-card">
+      <table class="table table-hover align-middle">
+        <thead class="table-light">
+          <tr>
+            <th>Name</th><th>Manager(s)</th><th>Employees</th><th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for dept in dept_summary %}
+            {% if dept.id %}
+            <tr>
+              <td>{{ dept.department }}</td>
+              <td>{{ dept.manager }}</td>
+              <td>{{ dept.total }}</td>
+              <td>
+                <a class="btn btn-sm btn-outline-primary" href="{% url 'edit_department' dept.id %}">Rename</a>
+                <a class="btn btn-sm btn-outline-danger" href="{% url 'delete_department' dept.id %}">Delete</a>
+              </td>
+            </tr>
+            {% endif %}
+          {% empty %}
+          <tr><td colspan="4" class="text-center text-muted">No departments yet. Add one before adding managers or employees.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- Employees per Department Chart -->
+<div class="card shadow p-3 mt-4" style="max-width: 1000px; margin: auto; height: 550px;">
+  <h5 class="mb-3">Employees per Department</h5>
+  <canvas id="deptChart"></canvas>
+</div>
+
+<!-- Data for the chart, safely encoded by Django -->
+{{ dept_chart|json_script:"dept-chart-data" }}
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js"></script>
+<script>
+  const deptData = JSON.parse(document.getElementById("dept-chart-data").textContent);
+
+  new Chart(document.getElementById("deptChart"), {
+    type: "bar",
+    data: {
+      labels: deptData.map(d => d.department),
+      datasets: [{
+        label: "Employees",
+        data: deptData.map(d => d.total),
+        backgroundColor: "rgba(54, 162, 235, 0.6)",
+        borderColor: "rgba(54, 162, 235, 1)",
+        borderWidth: 1
+      }]
+    },
+    options: {
+      responsive: true,
+      plugins: {
+        tooltip: {
+          callbacks: {
+            afterLabel: ctx => "Manager: " + deptData[ctx.dataIndex].manager
+          }
+        },
+        legend: { display: false }
+      },
+      scales: { y: { beginAtZero: true, ticks: { precision: 0 } } }
+    }
+  });
+</script>
+
+<!-- Department Summary Cards -->
+<div class="row mt-4">
+  {% for dept in dept_summary %}
+    <div class="col-md-4 mb-3">
+      <div class="card shadow-sm h-100 border-0 rounded-3">
+        <div class="card-body text-center">
+          <h5 class="card-title mb-2 fw-bold">{{ dept.department }}</h5>
+          <h6 class="text-muted mb-3">Manager: {{ dept.manager }}</h6>
+          <div class="display-6 fw-bold text-primary">{{ dept.total }}</div>
+          <small class="text-muted d-block mb-2">Employees</small>
+          <div class="fw-semibold text-success">Avg Salary: ₹{{ dept.avg_salary }}</div>
+        </div>
+      </div>
+    </div>
+  {% endfor %}
+</div>
+
+{% endblock %}
