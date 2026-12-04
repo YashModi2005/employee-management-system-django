@@ -82,6 +82,15 @@
   </header>
   {% endwith %}
 
+  {% if demo_mode %}
+  <div class="container-xl">
+    <div class="demo-banner">
+      <i class="bi bi-stars"></i>
+      <span><strong>Demo site</strong> with sample data — it resets every day. Please don't enter real personal information.</span>
+    </div>
+  </div>
+  {% endif %}
+
   {% if messages %}
   <div class="toast-stack" role="status" aria-live="polite">
     {% for m in messages %}

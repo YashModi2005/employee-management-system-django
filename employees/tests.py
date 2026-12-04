@@ -666,3 +666,97 @@ class EveryPageLoadsTests(BaseTestCase):
             for name in names:
                 with self.subTest(user=user.username, page=name):
                     self.assertEqual(self.client.get(reverse(name)).status_code, 200)
+
+
+# --- Public demo mode --------------------------------------------------------
+
+from django.core.management.base import CommandError  # noqa: E402
+
+from . import demo as demo_module  # noqa: E402
+
+
+class DemoOffTests(TestCase):
+    def test_seed_refuses_when_demo_mode_is_off(self):
+        with self.assertRaises(CommandError):
+            call_command("seed_demo", stdout=StringIO())
+
+    def test_no_demo_logins_shown_when_off(self):
+        response = self.client.get(reverse("role_select"))
+        self.assertNotContains(response, demo_module.DEMO_PASSWORD)
+
+    def test_reset_url_is_hidden_when_off(self):
+        self.assertEqual(self.client.get(reverse("reset_demo")).status_code, 404)
+
+
+@override_settings(DEMO_MODE=True, CRON_SECRET="test-cron-secret")
+class DemoModeTests(TestCase):
+    def setUp(self):
+        self.keeper = User.objects.create_superuser("owner", "", STRONG_PASSWORD)
+        call_command("seed_demo", stdout=StringIO())
+
+    def demo_login(self, index):
+        account = demo_module.DEMO_ACCOUNTS[index]
+        return self.client.post(reverse(account["login_url"]), {
+            account["field"]: account["username"], "password": demo_module.DEMO_PASSWORD,
+        })
+
+    def test_seed_builds_a_populated_company_and_keeps_superusers(self):
+        self.assertTrue(User.objects.filter(username="owner").exists())
+        self.assertGreaterEqual(EmployeeProfile.objects.count(), 10)
+        self.assertTrue(LeaveRequest.objects.filter(status="pending").exists())
+        self.assertTrue(Attendance.objects.exists())
+
+    def test_seed_twice_does_not_duplicate(self):
+        before = EmployeeProfile.objects.count()
+        call_command("seed_demo", stdout=StringIO())
+        self.assertEqual(EmployeeProfile.objects.count(), before)
+
+    def test_each_demo_login_reaches_its_dashboard(self):
+        for index, target in enumerate(["admin_dashboard", "manager_dashboard", "employee_dashboard"]):
+            with self.subTest(target=target):
+                self.client.logout()
+                response = self.demo_login(index)
+                self.assertRedirects(response, reverse(target), fetch_redirect_response=False)
+                self.assertEqual(self.client.get(reverse(target)).status_code, 200)
+
+    def test_demo_admin_is_not_a_superuser_and_cannot_use_django_admin(self):
+        demo_admin = User.objects.get(username="demo_admin")
+        self.assertFalse(demo_admin.is_superuser or demo_admin.is_staff)
+        self.demo_login(0)
+        self.assertEqual(self.client.get("/admin/").status_code, 302)
+
+    def test_demo_accounts_cannot_be_deleted_or_edited(self):
+        self.demo_login(0)
+        demo_employee = EmployeeProfile.objects.get(employee_no="DEMO001")
+        demo_manager = User.objects.get(username="demo_manager")
+        self.client.post(reverse("delete_employee", args=[demo_employee.pk]))
+        self.client.post(reverse("delete_manager", args=[demo_manager.pk]))
+        self.client.post(reverse("edit_employee", args=[demo_employee.pk]), {
+            "employee_no": "HIJACK", "name": "x", "department": str(demo_employee.department_id), "salary": "1",
+        })
+        self.assertTrue(EmployeeProfile.objects.filter(employee_no="DEMO001").exists())
+        self.assertTrue(User.objects.filter(username="demo_manager").exists())
+
+    def test_sample_employees_can_still_be_managed(self):
+        self.demo_login(0)
+        sample = EmployeeProfile.objects.get(employee_no="E103")
+        self.client.post(reverse("delete_employee", args=[sample.pk]))
+        self.assertFalse(EmployeeProfile.objects.filter(employee_no="E103").exists())
+
+    def test_demo_password_cannot_be_changed(self):
+        self.demo_login(2)
+        self.client.post(reverse("password_change"), {
+            "old_password": demo_module.DEMO_PASSWORD, "new_password1": "Locked-Out-123", "new_password2": "Locked-Out-123",
+        })
+        self.assertTrue(User.objects.get(username="DEMO001").check_password(demo_module.DEMO_PASSWORD))
+
+    def test_demo_logins_are_shown(self):
+        self.assertContains(self.client.get(reverse("role_select")), "Live demo")
+        self.assertContains(self.client.get(reverse("manager_login")), "demo_manager")
+
+    def test_reset_url_requires_the_cron_secret(self):
+        self.assertEqual(self.client.get(reverse("reset_demo")).status_code, 401)
+        EmployeeProfile.objects.filter(employee_no="E101").delete()
+        response = self.client.get(reverse("reset_demo"), HTTP_AUTHORIZATION="Bearer test-cron-secret")
+        self.assertEqual(response.status_code, 200)
+        self.assertTrue(EmployeeProfile.objects.filter(employee_no="E101").exists())

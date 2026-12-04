@@ -19,7 +19,10 @@ urlpatterns = [
     path("password-reset/done/", auth_views.PasswordResetCompleteView.as_view(), name="password_reset_complete"),
 
     # Change password while logged in
-    path("password-change/", auth_views.PasswordChangeView.as_view(), name="password_change"),
+    path("password-change/", views.DemoSafePasswordChangeView.as_view(), name="password_change"),
+
+    # Public demo: daily rebuild called by Vercel Cron (404 unless demo mode is on)
+    path("cron/reset-demo/", views.reset_demo, name="reset_demo"),
     path("password-change/done/", auth_views.PasswordChangeDoneView.as_view(), name="password_change_done"),
 
     # Admin

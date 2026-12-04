@@ -16,6 +16,24 @@
     </div>
 
     <aside class="login-stack" aria-label="Choose how to sign in">
+      {% if demo_mode %}
+      <div class="glass glass-strong panel-sm reveal demo-panel">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <span class="eyebrow">Live demo</span>
+          <span class="pill pill-pending pill-plain">One click, no sign-up</span>
+        </div>
+        <p class="small text-muted mb-3">Explore the app with sample data as any role. Everything resets daily.</p>
+        <div class="d-grid gap-2">
+          {% for account in demo_accounts %}
+            {% if forloop.first %}
+              {% include "includes/demo_login_button.html" with btn_class="btn-coral" %}
+            {% else %}
+              {% include "includes/demo_login_button.html" %}
+            {% endif %}
+          {% endfor %}
+        </div>
+      </div>
+      {% endif %}
       <a class="login-card glass lift spotlight reveal" href="{% url 'employee_login' %}">
         <span class="login-icon"><i class="bi bi-person"></i></span>
         <span>

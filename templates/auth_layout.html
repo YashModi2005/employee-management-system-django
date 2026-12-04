@@ -39,6 +39,24 @@ Shared layout for the three login pages. Child templates fill in:
       </div>
       <button class="btn btn-coral w-100 btn-lg" type="submit">Sign in <i class="bi bi-arrow-right"></i></button>
     </form>
+
+    {% if demo_mode %}
+      {% for account in demo_accounts %}
+        {% if account.login_url == request.resolver_match.url_name %}
+        <div class="demo-credentials mt-4">
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <span class="eyebrow">Demo {{ account.role|lower }}</span>
+            <span class="text-faint small">Shared · resets daily</span>
+          </div>
+          <div class="small text-muted mb-3">
+            {% if account.field == "employee_no" %}Employee number{% else %}Username{% endif %}:
+            <code class="demo-code">{{ account.username }}</code> &nbsp; Password: <code class="demo-code">{{ demo_password }}</code>
+          </div>
+          {% include "includes/demo_login_button.html" with label="Sign in as demo" %}
+        </div>
+        {% endif %}
+      {% endfor %}
+    {% endif %}
   </div>
 </div>
 {% endblock %}

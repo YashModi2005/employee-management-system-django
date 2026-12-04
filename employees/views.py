@@ -6,13 +6,16 @@ from django.core.exceptions import PermissionDenied
 from django.core.paginator import Paginator
 from django.db import DatabaseError, connection
 from django.db.models import Avg, Count, ProtectedError, Q
-from django.http import HttpResponse
+from django.contrib.auth import views as auth_views
+from django.http import Http404, HttpResponse, JsonResponse
+from django.utils.crypto import constant_time_compare
+from django.utils.http import url_has_allowed_host_and_scheme
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
 from django.views.decorators.http import require_POST
 
-from . import leave
+from . import demo, leave
 from .forms import DepartmentForm, EmployeeForm, ManagerForm
 from .models import Department, EmployeeProfile, LeaveRequest, ManagerProfile
 from .permissions import (
@@ -33,6 +36,34 @@ REMEMBER_ME_SECONDS = 7 * 24 * 60 * 60  # 7 days
 
 def _dashboard_url_name(user):
     return "admin_dashboard" if is_admin(user) else "manager_dashboard"
+
+
+def _demo_refusal(request):
+    """Shown when a visitor tries to edit, delete or re-password a shared demo account."""
+    messages.error(request, "Demo accounts are shared with every visitor, so they can't be changed or deleted.")
+    back = request.META.get("HTTP_REFERER", "")
+    if back and url_has_allowed_host_and_scheme(back, allowed_hosts={request.get_host()}, require_https=request.is_secure()):
+        return redirect(back)
+    return redirect("role_select")
+
+
+class DemoSafePasswordChangeView(auth_views.PasswordChangeView):
+    """Django's password change, except shared demo accounts keep their published password."""
+
+    def dispatch(self, request, *args, **kwargs):
+        if request.user.is_authenticated and demo.is_protected(request.user):
+            return _demo_refusal(request)
+        return super().dispatch(request, *args, **kwargs)
+
+
+def reset_demo(request):
+    """Daily demo rebuild, called by Vercel Cron with "Authorization: Bearer <CRON_SECRET>"."""
+    secret = settings.CRON_SECRET
+    if not demo.demo_mode_on() or not secret:
+        raise Http404
+    if not constant_time_compare(request.headers.get("Authorization", ""), f"Bearer {secret}"):
+        return HttpResponse("unauthorized", status=401, content_type="text/plain")
+    return JsonResponse({"status": "ok", **demo.build_demo()})
 
 
 def _render_form(request, form, title, cancel_url):
@@ -218,6 +249,8 @@ def add_employee(request):
 @permission_required("employees.change_employeeprofile")
 def edit_employee(request, emp_id):
     employee = get_object_or_404(employees_visible_to(request.user), pk=emp_id)
+    if demo.is_protected(employee.user):
+        return _demo_refusal(request)
     fixed_department = None if is_admin(request.user) else employee.department
 
     form = EmployeeForm(request.POST or None, instance=employee, fixed_department=fixed_department)
@@ -232,6 +265,8 @@ def edit_employee(request, emp_id):
 @permission_required("employees.delete_employeeprofile")
 def delete_employee(request, emp_id):
     employee = get_object_or_404(employees_visible_to(request.user), pk=emp_id)
+    if demo.is_protected(employee.user):
+        return _demo_refusal(request)
 
     if request.method == "POST":
         # Deleting the user also deletes the profile (on_delete=CASCADE).
@@ -319,6 +354,8 @@ def add_manager(request):
 @admin_required
 def edit_manager(request, manager_id):
     manager = get_object_or_404(User, id=manager_id, groups__name=MANAGERS_GROUP)
+    if demo.is_protected(manager):
+        return _demo_refusal(request)
     form = ManagerForm(request.POST or None, instance=manager)
     if request.method == "POST" and form.is_valid():
         form.save()
@@ -330,6 +367,8 @@ def edit_manager(request, manager_id):
 @admin_required
 def delete_manager(request, manager_id):
     manager = get_object_or_404(User, id=manager_id, groups__name=MANAGERS_GROUP)
+    if demo.is_protected(manager):
+        return _demo_refusal(request)
     if request.method == "POST":
         manager.delete()
         messages.success(request, "Manager deleted successfully.")

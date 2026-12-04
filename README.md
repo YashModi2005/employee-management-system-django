@@ -125,6 +125,24 @@ python manage.py loaddata backups\ems-<date>.json.gz   # restore into a migrated
   protect you if that disk fails.
 - **Test a restore** now and then on a separate copy, so you know the backups work.
 
+## Public Demo
+
+Live demo: https://employee-management-system-tau-virid.vercel.app — one-click sign-in on the home page.
+
+| Role | Username | Password |
+|---|---|---|
+| Admin | `demo_admin` | `Demo@2026` |
+| Manager | `demo_manager` | `Demo@2026` |
+| Employee | `DEMO001` (employee number) | `Demo@2026` |
+
+Demo mode is switched on with `DJANGO_DEMO_MODE=True`. It shows these logins on the sign-in pages,
+protects the three demo accounts from being edited, deleted or re-passworded, and is rebuilt every
+day at 10:00 IST by Vercel Cron (`/cron/reset-demo/`, protected by `CRON_SECRET`).
+The demo admin is not a superuser, so it cannot open Django's `/admin/`.
+
+**Never enable demo mode on a deployment with real data:** `python manage.py seed_demo` deletes
+every account that is not a superuser before building the sample company.
+
 ## Security Notes
 - Secrets live in `.env` (never committed). `DJANGO_DEBUG` must be `False` on any server.
 - After 5 failed logins, a username + IP pair is locked out for 1 hour. To unlock early: `python manage.py axes_reset`.

@@ -740,6 +740,32 @@ main { flex: 1; padding: 2.25rem 0 3rem; }
 .auth-switch a.current { color: var(--navy); background: var(--cream); border-color: var(--cream); }
 .narrow { max-width: 560px; margin: 0 auto; }
 
+/* ---------- Public demo ----------------------------------------------------- */
+
+.demo-banner {
+  display: flex; align-items: center; justify-content: center; gap: 0.5rem;
+  margin-top: 0.6rem;
+  padding: 0.45rem 1rem;
+  border-radius: var(--pill);
+  font-size: 0.8rem;
+  color: var(--cream-dim);
+  background: rgba(245, 194, 107, 0.08);
+  border: 1px solid rgba(245, 194, 107, 0.25);
+  text-align: center;
+}
+.demo-banner .bi { color: var(--amber); }
+.demo-banner strong { color: var(--cream); font-weight: 600; }
+
+.demo-panel { border-color: rgba(255, 107, 91, 0.35); }
+.demo-credentials { padding-top: 1.25rem; border-top: 1px dashed var(--line-strong); }
+.demo-code {
+  padding: 0.1rem 0.45rem;
+  border-radius: 6px;
+  background: rgba(244, 237, 224, 0.08);
+  color: var(--cream);
+  font-size: 0.85em;
+}
+
 /* ---------- Profile / misc -------------------------------------------------- */
 
 .profile-hero { display: flex; flex-wrap: wrap; align-items: center; gap: 1.25rem; padding: 1.6rem; }

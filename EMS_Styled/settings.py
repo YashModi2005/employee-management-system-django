@@ -104,6 +104,7 @@ TEMPLATES = [
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
                 "employees.context_processors.roles",
+                "employees.context_processors.demo_mode",
             ],
         },
     },
@@ -229,6 +230,14 @@ ADMINS = [
 # Days that do not count toward leave (Monday=0 ... Sunday=6). Default: Saturday and Sunday.
 # For a 6-day week set LEAVE_WEEKEND_DAYS=6 in .env.
 LEAVE_WEEKEND_DAYS = [int(d) for d in env_list("LEAVE_WEEKEND_DAYS", "5,6")]
+
+# --- Public demo ------------------------------------------------------------
+
+# Shows shared demo logins on the sign-in pages and allows `manage.py seed_demo`,
+# which DELETES all non-superuser data. Only for a throwaway demo deployment.
+DEMO_MODE = env_bool("DJANGO_DEMO_MODE", False)
+# Vercel Cron sends "Authorization: Bearer <CRON_SECRET>" to the daily reset URL.
+CRON_SECRET = os.environ.get("CRON_SECRET", "")
 
 # --- Backups ----------------------------------------------------------------
 
