@@ -2,69 +2,74 @@
 {% block title %}Manager Dashboard{% endblock %}
 {% block content %}
 
-<!-- Stats Section -->
-<div class="row mb-4">
-  <div class="col-md-4">
-    <div class="card text-center shadow-sm p-3">
-      <h6>Total Employees</h6>
-      <h3>{{ total_employees }}</h3>
-    </div>
+<header class="page-head">
+  <div class="reveal">
+    <span class="eyebrow">{{ manager_dept }} department</span>
+    <h1 class="page-title">Hello, {{ user.first_name|default:user.username }}.</h1>
+    <p class="text-muted mb-0">Here's how your team is doing today.</p>
   </div>
-  <div class="col-md-4">
-    <div class="card text-center shadow-sm p-3">
-      <h6>Average Salary</h6>
-      <h3>₹ {{ avg_salary }}</h3>
-    </div>
+  <div class="page-actions reveal">
+    <a class="btn btn-ghost" href="{% url 'export_employees' %}"><i class="bi bi-file-earmark-spreadsheet"></i>Export</a>
+    <a class="btn btn-coral" href="{% url 'add_employee' %}"><i class="bi bi-plus-lg"></i>Add employee</a>
   </div>
-  <div class="col-md-4">
-    <div class="card text-center shadow-sm p-3">
-      <h6>Department</h6>
-      <h3>{{ manager_dept }}</h3>
-    </div>
-  </div>
-</div>
+</header>
 
 {% include "includes/pending_leave_banner.html" %}
 
-<!-- Employees Table -->
-<div class="card p-3 shadow-sm">
-  <div class="d-flex justify-content-between align-items-center mb-3">
-    <h3 class="mb-0">Employees</h3>
-    <div class="d-flex gap-2">
-      <a class="btn btn-outline-success" href="{% url 'export_employees' %}"><i class="bi bi-file-earmark-excel me-1"></i>Export</a>
-      <a class="btn btn-success" href="{% url 'add_employee' %}">+ Add Employee</a>
+<div class="row g-3 mb-4">
+  <div class="col-md-4 reveal">
+    <div class="glass stat lift spotlight">
+      <span class="stat-icon"><i class="bi bi-people"></i></span>
+      <div class="stat-label">Team size</div>
+      <div class="stat-value mono" data-count="{{ total_employees }}">{{ total_employees }}</div>
+      <div class="stat-hint">people in {{ manager_dept }}</div>
     </div>
   </div>
-  {% include "includes/search_box.html" %}
-  <div class="table-responsive">
-    <div class="table-wrap glass-card">
-      <table class="table table-hover align-middle">
-        <thead class="table-light">
-          <tr>
-            <th>Emp No</th><th>Name</th><th>Email</th><th>Department</th><th>Salary</th><th>Actions</th>
-          </tr>
-        </thead>
-        <tbody>
-          {% for e in employees %}
-          <tr>
-            <td>{{ e.employee_no }}</td>
-            <td>{{ e.user.first_name }}</td>
-            <td>{{ e.user.email }}</td>
-            <td>{{ e.department.name }}</td>
-            <td>₹ {{ e.salary }}</td>
-            <td>
-              <a class="btn btn-sm btn-outline-primary" href="{% url 'edit_employee' e.id %}">Edit</a>
-              <a class="btn btn-sm btn-outline-danger" href="{% url 'delete_employee' e.id %}">Delete</a>
-            </td>
-          </tr>
-          {% empty %}
-          <tr><td colspan="6" class="text-center text-muted">{% if query %}No employees match "{{ query }}".{% else %}No employees yet.{% endif %}</td></tr>
-          {% endfor %}
-        </tbody>
-      </table>
+  <div class="col-md-4 reveal">
+    <div class="glass stat lift spotlight">
+      <span class="stat-icon"><i class="bi bi-currency-rupee"></i></span>
+      <div class="stat-label">Average salary</div>
+      <div class="stat-value mono">₹<span data-count="{{ avg_salary }}" data-decimals="2">{{ avg_salary }}</span></div>
+      <div class="stat-hint">per month</div>
     </div>
   </div>
-  {% include "includes/pagination.html" with page=employees %}
+  <div class="col-md-4 reveal">
+    <a class="glass stat lift spotlight stat-accent d-block text-reset" href="{% url 'attendance_team' %}">
+      <span class="stat-icon"><i class="bi bi-clock-history"></i></span>
+      <div class="stat-label">Today</div>
+      <div class="stat-value">Attendance</div>
+      <div class="stat-hint">See who's in <i class="bi bi-arrow-right"></i></div>
+    </a>
+  </div>
 </div>
 
+<section class="glass panel reveal">
+  <div class="section-title"><h2>Your team</h2></div>
+  {% include "includes/search_box.html" %}
+  <div class="table-responsive">
+    <table class="table table-glass table-hover">
+      <thead>
+        <tr><th>Employee</th><th>Email</th><th class="text-end">Salary</th><th class="text-end">Actions</th></tr>
+      </thead>
+      <tbody>
+        {% for e in employees %}
+        <tr>
+          <td><span class="cell-strong">{{ e.user.first_name }}</span><span class="cell-sub mono">{{ e.employee_no }}</span></td>
+          <td class="text-muted">{{ e.user.email|default:"—" }}</td>
+          <td class="text-end mono">₹ {{ e.salary }}</td>
+          <td>
+            <div class="row-actions">
+              <a class="icon-btn" href="{% url 'edit_employee' e.id %}" title="Edit" aria-label="Edit {{ e.user.first_name }}"><i class="bi bi-pencil"></i></a>
+              <a class="icon-btn danger" href="{% url 'delete_employee' e.id %}" title="Delete" aria-label="Delete {{ e.user.first_name }}"><i class="bi bi-trash3"></i></a>
+            </div>
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="4" class="empty">{% if query %}No employees match "{{ query }}".{% else %}No employees yet. Add your first team member.{% endif %}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% include "includes/pagination.html" with page=employees %}
+</section>
 {% endblock %}

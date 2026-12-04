@@ -294,6 +294,8 @@ def admin_dashboard(request):
         "employees": page,
         "query": query,
         "pending_leave": _pending_leave_count(request.user),
+        "total_employees": employees.count(),
+        "total_departments": len(departments),
         "managers": managers,
         "dept_summary": dept_summary,
         # Rendered with |json_script in the template (safe against script injection).

@@ -1,0 +1,13 @@
+{% extends 'base.html' %}
+{% comment %}Centered glass card used by all password pages. Fill: eyebrow, heading, body.{% endcomment %}
+{% block content %}
+<div class="narrow py-lg-4">
+  <div class="text-center mb-4">
+    <span class="eyebrow reveal">{% block eyebrow %}Account{% endblock %}</span>
+    <h1 class="auth-title fs-1 word-reveal">{% block heading %}{% endblock %}</h1>
+  </div>
+  <div class="glass glass-strong auth-card spotlight reveal">
+    {% block body %}{% endblock %}
+  </div>
+</div>
+{% endblock %}

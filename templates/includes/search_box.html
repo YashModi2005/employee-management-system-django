@@ -1,5 +1,8 @@
-<form method="get" class="d-flex gap-2 mb-3" role="search">
-  <input class="form-control" type="search" name="q" value="{{ query }}" placeholder="Search by name, employee number or email" aria-label="Search employees">
-  <button class="btn btn-outline-primary" type="submit">Search</button>
-  {% if query %}<a class="btn btn-outline-secondary" href="?">Clear</a>{% endif %}
+<form method="get" class="search-bar mb-3" role="search">
+  <div class="input-icon">
+    <i class="bi bi-search"></i>
+    <input class="form-control" type="search" name="q" value="{{ query }}" placeholder="Search by name, employee number or email" aria-label="Search employees">
+  </div>
+  <button class="btn btn-ghost" type="submit">Search</button>
+  {% if query %}<a class="btn btn-ghost" href="?">Clear</a>{% endif %}
 </form>

@@ -1,21 +1,36 @@
 {% comment %}Expects `today_record` (Attendance or None) and `next_page` (url name to return to).{% endcomment %}
-<div class="card shadow-sm p-3 h-100">
-  <h5 class="mb-3"><i class="bi bi-clock me-2"></i>Today</h5>
-  {% if not today_record %}
-    <p class="text-muted">You haven't checked in yet.</p>
-    <form method="post" action="{% url 'attendance_check_in' %}">
-      {% csrf_token %}<input type="hidden" name="next" value="{{ next_page }}">
-      <button class="btn btn-success" type="submit">Check in</button>
-    </form>
-  {% elif not today_record.check_out %}
-    <p>Checked in at <strong>{{ today_record.check_in|time:"H:i" }}</strong>.</p>
-    <form method="post" action="{% url 'attendance_check_out' %}">
-      {% csrf_token %}<input type="hidden" name="next" value="{{ next_page }}">
-      <button class="btn btn-warning" type="submit">Check out</button>
-    </form>
-  {% else %}
-    <p class="mb-0">Checked in at <strong>{{ today_record.check_in|time:"H:i" }}</strong>,
-      out at <strong>{{ today_record.check_out|time:"H:i" }}</strong>
-      ({{ today_record.hours_worked }} hours).</p>
-  {% endif %}
+<div class="glass panel h-100 d-flex flex-column spotlight {% if not today_record %}stat-accent{% endif %}">
+  <div class="d-flex justify-content-between align-items-start mb-3">
+    <div>
+      <div class="stat-label">Today</div>
+      <div class="clock mt-1" data-clock>{% now "H:i" %}</div>
+    </div>
+    {% if not today_record %}
+      <span class="pill pill-pending">Not checked in</span>
+    {% elif not today_record.check_out %}
+      <span class="pill pill-present">Working</span>
+    {% else %}
+      <span class="pill pill-muted">Done</span>
+    {% endif %}
+  </div>
+
+  <div class="mt-auto">
+    {% if not today_record %}
+      <p class="text-muted small">Start your day with one tap.</p>
+      <form method="post" action="{% url 'attendance_check_in' %}">
+        {% csrf_token %}<input type="hidden" name="next" value="{{ next_page }}">
+        <button class="btn btn-coral w-100" type="submit"><i class="bi bi-box-arrow-in-right"></i>Check in</button>
+      </form>
+    {% elif not today_record.check_out %}
+      <p class="text-muted small">Checked in at <strong class="text-reset">{{ today_record.check_in|time:"H:i" }}</strong>.</p>
+      <form method="post" action="{% url 'attendance_check_out' %}">
+        {% csrf_token %}<input type="hidden" name="next" value="{{ next_page }}">
+        <button class="btn btn-cream w-100" type="submit"><i class="bi bi-box-arrow-right"></i>Check out</button>
+      </form>
+    {% else %}
+      <p class="text-muted small mb-0">In at <strong class="text-reset">{{ today_record.check_in|time:"H:i" }}</strong>,
+        out at <strong class="text-reset">{{ today_record.check_out|time:"H:i" }}</strong> ·
+        {{ today_record.hours_worked }} hours. See you tomorrow!</p>
+    {% endif %}
+  </div>
 </div>

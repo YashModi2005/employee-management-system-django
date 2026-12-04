@@ -2,54 +2,45 @@
 {% block title %}My Profile{% endblock %}
 {% block content %}
 
-<div class="card border-0 shadow-lg rounded-4 p-5 mx-auto my-5 bg-white" style="max-width: 850px;">
-  <!-- Header -->
-  <div class="d-flex align-items-center border-bottom pb-4 mb-4">
-    <div class="rounded-circle d-flex align-items-center justify-content-center bg-primary text-white shadow-sm"
-         style="width:90px; height:90px;">
-      <i class="bi bi-person-fill" style="font-size:40px;"></i>
-    </div>
-    <div class="ms-4">
-      <h2 class="fw-bold text-primary mb-1">My Profile</h2>
-      <p class="text-muted mb-0">Employee Overview</p>
-    </div>
+<header class="page-head">
+  <div class="reveal">
+    <span class="eyebrow">{% now "l, j F" %}</span>
+    <h1 class="page-title">Hi, {{ profile.user.first_name|default:profile.employee_no }}.</h1>
+    <p class="text-muted mb-0">Everything about your day in one place.</p>
   </div>
+  <div class="page-actions reveal">
+    <a class="btn btn-coral" href="{% url 'leave_apply' %}"><i class="bi bi-calendar-plus"></i>Apply for leave</a>
+  </div>
+</header>
 
-  <!-- Profile Details -->
-  <div class="row g-4">
-    <div class="col-md-6">
-      <p class="fs-5 mb-2"><strong>Employee No:</strong> <span class="text-secondary">{{ profile.employee_no }}</span></p>
-      <p class="fs-5 mb-2"><strong>Name:</strong> <span class="text-secondary">{{ profile.user.first_name }}</span></p>
-      <p class="fs-5 mb-2"><strong>Email:</strong> <span class="text-secondary">{{ profile.user.email }}</span></p>
-      <p class="fs-5 mb-2"><strong>Department:</strong> <span class="text-secondary">{{ profile.department.name|default:"Not assigned" }}</span></p>
-    </div>
-
-    <!-- Salary Section -->
-    <div class="col-md-6 d-flex align-items-center justify-content-md-end justify-content-center">
-      <div class="p-4 rounded-3 shadow-sm border border-light text-center"
-           style="background-color:#f8f9fa; min-width:250px;">
-        <p class="text-muted mb-1"><strong>Salary</strong></p>
-        <h2 class="fw-bold text-success mb-0">₹ {{ profile.salary }}</h2>
-        <small class="text-muted">per month</small>
+<div class="row g-4 mb-4">
+  <div class="col-lg-8 reveal">
+    <div class="glass profile-hero lift spotlight h-100">
+      <span class="avatar avatar-lg">{{ profile.user.first_name|default:profile.employee_no|first }}</span>
+      <div class="flex-grow-1">
+        <h2 class="h4 mb-0">{{ profile.user.first_name }}</h2>
+        <div class="meta">
+          <span><i class="bi bi-person-badge"></i>{{ profile.employee_no }}</span>
+          <span><i class="bi bi-diagram-3"></i>{{ profile.department.name|default:"Not assigned" }}</span>
+          <span><i class="bi bi-envelope"></i>{{ profile.user.email|default:"No email on file" }}</span>
+        </div>
+      </div>
+      <div class="text-lg-end">
+        <div class="stat-label">Monthly salary</div>
+        <div class="salary-figure mono">₹ {{ profile.salary }}</div>
       </div>
     </div>
   </div>
-</div>
-
-<div class="row g-4 mx-auto mb-5" style="max-width: 850px;">
-  <div class="col-md-5">
+  <div class="col-lg-4 reveal">
     {% include "includes/check_in_card.html" with next_page="employee_dashboard" %}
   </div>
-  <div class="col-md-7">
-    <div class="card shadow-sm p-3 h-100">
-      <div class="d-flex justify-content-between align-items-center mb-2">
-        <h5 class="mb-0"><i class="bi bi-calendar-check me-2"></i>Leave</h5>
-        <a class="btn btn-sm btn-success" href="{% url 'leave_apply' %}">Apply</a>
-      </div>
-      {% include "includes/leave_balances.html" %}
-      <a class="small mt-2" href="{% url 'leave_my' %}">See my requests &rarr;</a>
-    </div>
-  </div>
 </div>
 
+<section class="glass panel reveal">
+  <div class="section-title">
+    <h2>Leave balance · {{ year }}</h2>
+    <a class="link-underline small" href="{% url 'leave_my' %}">See my requests <i class="bi bi-arrow-right"></i></a>
+  </div>
+  {% include "includes/leave_balances.html" %}
+</section>
 {% endblock %}

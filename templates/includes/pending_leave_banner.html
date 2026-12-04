@@ -1,6 +1,6 @@
 {% if pending_leave %}
-<div class="alert alert-warning d-flex justify-content-between align-items-center">
-  <span><i class="bi bi-hourglass-split me-2"></i>{{ pending_leave }} leave request{{ pending_leave|pluralize }} waiting for your decision.</span>
-  <a class="btn btn-sm btn-warning" href="{% url 'leave_manage' %}">Review</a>
+<div class="notice mb-4 reveal">
+  <span><span class="pulse"></span>{{ pending_leave }} leave request{{ pending_leave|pluralize }} waiting for your decision.</span>
+  <a class="btn btn-sm btn-coral" href="{% url 'leave_manage' %}">Review now <i class="bi bi-arrow-right"></i></a>
 </div>
 {% endif %}

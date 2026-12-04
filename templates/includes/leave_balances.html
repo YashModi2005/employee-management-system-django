@@ -1,19 +1,23 @@
 {% comment %}Expects `balances` (from employees.leave.balances) and `year`.{% endcomment %}
-<div class="table-responsive">
-  <table class="table table-sm align-middle mb-0">
-    <thead class="table-light">
-      <tr><th>Leave type ({{ year }})</th><th>Allowed</th><th>Used</th><th>Pending</th><th>Remaining</th></tr>
-    </thead>
-    <tbody>
-      {% for b in balances %}
-      <tr>
-        <td>{{ b.leave_type }}</td>
-        <td>{{ b.allowance|default_if_none:"No limit" }}</td>
-        <td>{{ b.used }}</td>
-        <td>{{ b.pending }}</td>
-        <td class="fw-semibold">{{ b.remaining|default_if_none:"—" }}</td>
-      </tr>
-      {% endfor %}
-    </tbody>
-  </table>
+<div class="row g-3">
+  {% for b in balances %}
+  <div class="col-sm-6 col-xl-3">
+    <div class="glass panel-sm lift h-100">
+      <div class="d-flex justify-content-between align-items-start">
+        <div class="small fw-medium">{{ b.leave_type }}</div>
+        {% if b.pending %}<span class="pill pill-pending">{{ b.pending }} pending</span>{% endif %}
+      </div>
+      {% if b.allowance is None %}
+        <div class="stat-value fs-3 mt-2">No limit</div>
+        <div class="stat-hint">{{ b.used }} day{{ b.used|pluralize }} used in {{ year }}</div>
+      {% else %}
+        <div class="stat-value fs-2 mt-2 mono">{{ b.remaining }}<span class="fs-6 text-faint"> / {{ b.allowance }}</span></div>
+        <div class="stat-hint mb-2">days left · {{ b.used }} used</div>
+        <div class="progress-thin" role="progressbar" aria-label="{{ b.leave_type }} used" aria-valuenow="{{ b.used }}" aria-valuemin="0" aria-valuemax="{{ b.allowance }}">
+          <span style="width: {% widthratio b.used b.allowance 100 %}%"></span>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+  {% endfor %}
 </div>

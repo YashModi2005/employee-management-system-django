@@ -1,66 +1,20 @@
-{% extends 'base.html' %}
-{% block title %}Employee Login{% endblock %}
-{% block content %}
-<div class="container d-flex justify-content-center align-items-center" 
-     style="min-height:63vh; background:linear-gradient(135deg,#667eea,#764ba2);">
-
-  <div class="w-100" style="max-width:500px;">
-    <!-- Heading -->
-    <h3 class="text-center fw-bold mb-2 text-white">👨‍💼 Employee Login</h3>
-    <p class="text-center text-white-50 small mb-4">Use your Employee Number and Password to login.</p>
-
-    <!-- Form -->
-    <form method="post" class="text-white">
-      {% csrf_token %}
-
-      <div class="mb-4">
-        <label class="form-label fw-semibold text-white d-flex align-items-center">
-          <i class="bi bi-person-badge me-2"></i> Employee Number
-        </label>
-        <input type="text" class="form-control visible-input" name="employee_no"
-               value="{{ remembered_username }}" autocomplete="username" required>
-      </div>
-
-      <div class="mb-4">
-        <label class="form-label fw-semibold text-white d-flex align-items-center">
-          <i class="bi bi-lock me-2"></i> Password
-        </label>
-        <input type="password" class="form-control visible-input" name="password" required>
-      </div>
-
-      <!-- Remember Me -->
-      <div class="mb-4" style="position:relative; z-index:1000;">
-        <label class="d-flex align-items-center fw-semibold text-white mb-0" style="cursor:pointer; user-select:none;">
-          <input type="checkbox" name="remember_me" id="rememberMe"
-                 style="width:18px; height:18px; margin-right:10px; cursor:pointer; pointer-events:auto;"/>
-          Remember Me
-        </label>
-      </div>
-
-      <button class="btn w-100 fw-bold text-white shadow"
-              style="background:linear-gradient(90deg,#6a11cb,#2575fc); border-radius:10px; padding:12px 0;"
-              type="submit">
-        🔑 Login
-      </button>
-    </form>
-    <p class="text-center mt-3"><a href="{% url 'password_reset' %}" class="text-white">Forgot password?</a></p>
+{% extends 'auth_layout.html' %}
+{% block title %}Employee sign in{% endblock %}
+{% block role %}Employee{% endblock %}
+{% block headline %}Good to see<br>you again.{% endblock %}
+{% block intro %}Check in for the day, apply for leave and keep an eye on your balance.{% endblock %}
+{% block hint %}Your employee number is your username.{% endblock %}
+{% block switch %}
+  <a class="current" href="{% url 'employee_login' %}">Employee</a>
+  <a href="{% url 'manager_login' %}">Manager</a>
+  <a href="{% url 'admin_login' %}">Admin</a>
+{% endblock %}
+{% block fields %}
+<div class="mb-3">
+  <label class="form-label" for="employee_no">Employee number</label>
+  <div class="input-icon">
+    <i class="bi bi-person-badge"></i>
+    <input id="employee_no" type="text" class="form-control" name="employee_no" value="{{ remembered_username }}" autocomplete="username" required autofocus>
   </div>
 </div>
-
-<!-- Styling -->
-<style>
-  .visible-input {
-    border-radius: 8px !important;
-    padding: 10px 14px !important;
-    font-size: 0.95rem !important;
-    border: 2px solid #ccc !important;
-    background: #fff !important;
-    color: #111 !important;
-    transition: all 0.3s ease !important;
-  }
-  .visible-input:focus {
-    border-color: #6a11cb !important;
-    box-shadow: 0 0 6px rgba(106,17,203,0.4) !important;
-  }
-</style>
 {% endblock %}

@@ -1,16 +1,18 @@
 {% load widget_tweaks %}
 {% if form.non_field_errors %}
-  <div class="alert alert-danger">{{ form.non_field_errors }}</div>
+  <div class="notice mb-3" role="alert">
+    <span><i class="bi bi-exclamation-circle me-2"></i>{% for e in form.non_field_errors %}{{ e }}{% if not forloop.last %} {% endif %}{% endfor %}</span>
+  </div>
 {% endif %}
 {% for field in form %}
   <div class="mb-3">
-    <label class="form-label fw-semibold" for="{{ field.id_for_label }}">{{ field.label }}</label>
+    <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
     {% if field.field.widget.input_type == "select" %}
-      {% render_field field class="form-select" %}
+      {% if field.errors %}{% render_field field class="form-select is-invalid" %}{% else %}{% render_field field class="form-select" %}{% endif %}
     {% else %}
-      {% render_field field class="form-control" %}
+      {% if field.errors %}{% render_field field class="form-control is-invalid" %}{% else %}{% render_field field class="form-control" %}{% endif %}
     {% endif %}
-    {% if field.help_text %}<div class="form-text">{{ field.help_text }}</div>{% endif %}
-    {% for error in field.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+    {% if field.help_text %}<div class="form-text">{{ field.help_text|safe }}</div>{% endif %}
+    {% for error in field.errors %}<div class="field-error"><i class="bi bi-exclamation-circle me-1"></i>{{ error }}</div>{% endfor %}
   </div>
 {% endfor %}

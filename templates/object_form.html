@@ -1,21 +1,18 @@
 {% extends 'base.html' %}
 {% block title %}{{ title }}{% endblock %}
 {% block content %}
-<div class="row justify-content-center">
-  <div class="col-md-7">
-    <div class="card p-4 shadow-sm">
-      <h3 class="mb-3">{{ title }}</h3>
-      <div class="form-card glass-card">
-        <form method="post" novalidate>
-          {% csrf_token %}
-          {% include "includes/form_fields.html" %}
-          <div class="d-flex gap-2 mt-3">
-            <button class="btn btn-warning" type="submit">Save</button>
-            <a class="btn btn-outline-secondary" href="{{ cancel_url }}">Cancel</a>
-          </div>
-        </form>
+<div class="narrow">
+  <a class="link-underline small reveal d-inline-block mb-3" href="{{ cancel_url }}"><i class="bi bi-arrow-left me-1"></i>Back</a>
+  <div class="glass glass-strong panel p-4 p-md-5 reveal">
+    <h1 class="page-title fs-2 mb-4">{{ title }}</h1>
+    <form method="post" novalidate>
+      {% csrf_token %}
+      {% include "includes/form_fields.html" %}
+      <div class="d-flex gap-2 mt-4">
+        <button class="btn btn-coral" type="submit"><i class="bi bi-check2"></i>Save</button>
+        <a class="btn btn-ghost" href="{{ cancel_url }}">Cancel</a>
       </div>
-    </div>
+    </form>
   </div>
 </div>
 {% endblock %}

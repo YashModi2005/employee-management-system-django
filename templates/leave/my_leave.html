@@ -1,46 +1,50 @@
 {% extends 'base.html' %}
 {% block title %}My Leave{% endblock %}
 {% block content %}
-<div class="d-flex justify-content-between align-items-center mb-3">
-  <h3 class="mb-0">My Leave</h3>
-  <a class="btn btn-success" href="{% url 'leave_apply' %}">+ Apply for Leave</a>
-</div>
+<header class="page-head">
+  <div class="reveal">
+    <span class="eyebrow">Leave</span>
+    <h1 class="page-title">Time off, sorted.</h1>
+    <p class="text-muted mb-0">Your balance for {{ year }} and every request you've made.</p>
+  </div>
+  <div class="page-actions reveal">
+    <a class="btn btn-coral" href="{% url 'leave_apply' %}"><i class="bi bi-calendar-plus"></i>Apply for leave</a>
+  </div>
+</header>
 
-<div class="card shadow-sm p-3 mb-4">
-  <h5 class="mb-3">Balance</h5>
+<section class="mb-4 reveal">
   {% include "includes/leave_balances.html" %}
-</div>
+</section>
 
-<div class="card shadow-sm p-3">
-  <h5 class="mb-3">My requests</h5>
+<section class="glass panel reveal">
+  <div class="section-title"><h2>My requests</h2></div>
   <div class="table-responsive">
-    <table class="table table-hover align-middle mb-0">
-      <thead class="table-light">
-        <tr><th>Type</th><th>From</th><th>To</th><th>Days</th><th>Status</th><th>Note</th><th></th></tr>
+    <table class="table table-glass table-hover">
+      <thead>
+        <tr><th>Type</th><th>Dates</th><th class="text-end">Days</th><th>Status</th><th>Note</th><th></th></tr>
       </thead>
       <tbody>
         {% for r in requests %}
         <tr>
-          <td>{{ r.leave_type }}</td>
-          <td>{{ r.start_date|date:"d M Y" }}</td>
-          <td>{{ r.end_date|date:"d M Y" }}</td>
-          <td>{{ r.days }}</td>
+          <td class="cell-strong">{{ r.leave_type }}</td>
+          <td class="mono">{{ r.start_date|date:"d M" }}{% if r.end_date != r.start_date %} – {{ r.end_date|date:"d M Y" }}{% else %} {{ r.start_date|date:"Y" }}{% endif %}</td>
+          <td class="text-end mono">{{ r.days }}</td>
           <td>{% include "includes/leave_status.html" with status=r.status label=r.get_status_display %}</td>
-          <td class="small text-muted">{{ r.decision_note }}</td>
-          <td>
+          <td class="small text-muted">{{ r.decision_note|default:"" }}</td>
+          <td class="text-end">
             {% if r.status == "pending" or r.status == "approved" and r.start_date > today %}
             <form method="post" action="{% url 'leave_cancel' r.pk %}">
               {% csrf_token %}
-              <button class="btn btn-sm btn-outline-danger" type="submit">Cancel</button>
+              <button class="btn btn-sm btn-danger-soft" type="submit">Cancel</button>
             </form>
             {% endif %}
           </td>
         </tr>
         {% empty %}
-        <tr><td colspan="7" class="text-center text-muted">No leave requests yet.</td></tr>
+        <tr><td colspan="6" class="empty"><i class="bi bi-sun d-block fs-3 text-coral mb-2"></i>No leave requests yet. Planning a break?</td></tr>
         {% endfor %}
       </tbody>
     </table>
   </div>
-</div>
+</section>
 {% endblock %}
