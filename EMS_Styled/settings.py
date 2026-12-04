@@ -147,6 +147,9 @@ AUTH_PASSWORD_VALIDATORS = [
 # Where @login_required-style checks send anonymous users.
 LOGIN_URL = "role_select"
 
+# Branded "this page was out of date" page instead of Django's plain CSRF error.
+CSRF_FAILURE_VIEW = "employees.views.csrf_failure"
+
 # Brute-force protection (django-axes): lock a username+IP pair after
 # 5 failed logins for 1 hour.
 AXES_FAILURE_LIMIT = int(os.environ.get("AXES_FAILURE_LIMIT", "5"))

@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+{% comment %}Django shows this instead of its plain "CSRF verification failed" page.{% endcomment %}
+{% block title %}Please try again{% endblock %}
+{% block content %}
+<div class="narrow text-center py-5">
+  <div class="big-code reveal"><i class="bi bi-arrow-clockwise"></i></div>
+  <h1 class="h3 fw-light mt-3 reveal">This page was out of date.</h1>
+  <p class="text-muted reveal">For your security, forms expire after you sign in or out, or when a page is opened
+    from your browser's history. Nothing was changed. Please go back, refresh the page and try again.</p>
+  <div class="d-flex gap-2 justify-content-center mt-3 reveal">
+    <a class="btn btn-coral" href="{% url 'role_select' %}"><i class="bi bi-house"></i>Go home</a>
+    {% if demo_mode %}<a class="btn btn-ghost" href="{% url 'demo' %}"><i class="bi bi-play-circle"></i>Back to the demo</a>{% endif %}
+  </div>
+</div>
+{% endblock %}

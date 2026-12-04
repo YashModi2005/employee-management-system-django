@@ -13,6 +13,8 @@ from django.utils.http import url_has_allowed_host_and_scheme
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
+from django.views.decorators.cache import never_cache
+from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_POST
 
 from . import demo, leave
@@ -36,6 +38,11 @@ REMEMBER_ME_SECONDS = 7 * 24 * 60 * 60  # 7 days
 
 def _dashboard_url_name(user):
     return "admin_dashboard" if is_admin(user) else "manager_dashboard"
+
+
+def csrf_failure(request, reason=""):
+    """Friendly page for an expired form (settings.CSRF_FAILURE_VIEW), instead of Django's plain one."""
+    return render(request, "403_csrf.html", status=403)
 
 
 def _demo_refusal(request):
@@ -73,15 +80,39 @@ def _render_form(request, form, title, cancel_url):
 # --- Public pages / authentication -----------------------------------------
 
 
+@never_cache
 def role_select(request):
     return render(request, "role_select.html")
 
 
+@never_cache
 def demo_page(request):
     """Pick a role to explore the public demo (only exists when demo mode is on)."""
     if not demo.demo_mode_on():
         raise Http404
     return render(request, "demo.html")
+
+
+# Exempt from CSRF on purpose: a visitor may click a demo button on a page the
+# browser restored from history, whose CSRF token is already stale (signing in
+# rotates it). The only thing this can do is sign someone into a *public* demo
+# account, which is harmless, and it does not exist unless demo mode is on.
+@csrf_exempt
+@require_POST
+def demo_enter(request, role):
+    """One-click sign-in as a public demo role (admin, manager or employee)."""
+    if not demo.demo_mode_on():
+        raise Http404
+    account = next((a for a in demo.DEMO_ACCOUNTS if a["role"].lower() == role), None)
+    if account is None:
+        raise Http404
+    user = User.objects.filter(username=account["username"], is_active=True).first()
+    if user is None:
+        messages.error(request, "The demo is being refreshed. Please try again in a minute.")
+        return redirect("demo")
+    login(request, user, backend="django.contrib.auth.backends.ModelBackend")
+    request.session.set_expiry(0)  # ends when the browser closes
+    return redirect({"Admin": "admin_dashboard", "Manager": "manager_dashboard"}.get(account["role"], "employee_dashboard"))
 
 
 def health_check(request):
@@ -129,6 +160,7 @@ def _login_view(request, *, template, username_field, cookie_name, role_check, e
     return render(request, template, {"remembered_username": remembered_username})
 
 
+@never_cache
 def admin_login(request):
     return _login_view(
         request,
@@ -141,6 +173,7 @@ def admin_login(request):
     )
 
 
+@never_cache
 def manager_login(request):
     return _login_view(
         request,
@@ -153,6 +186,7 @@ def manager_login(request):
     )
 
 
+@never_cache
 def employee_login(request):
     return _login_view(
         request,

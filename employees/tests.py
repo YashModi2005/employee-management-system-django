@@ -797,3 +797,51 @@ class DemoModeTests(TestCase):
         response = self.client.get(reverse("reset_demo"), HTTP_AUTHORIZATION="Bearer test-cron-secret")
         self.assertEqual(response.status_code, 200)
         self.assertTrue(EmployeeProfile.objects.filter(employee_no="E101").exists())
+
+
+@override_settings(DEMO_MODE=True)
+class DemoEnterTests(TestCase):
+    def setUp(self):
+        call_command("seed_demo", stdout=StringIO())
+
+    def test_one_click_entry_for_each_role(self):
+        for role, target in [("admin", "admin_dashboard"), ("manager", "manager_dashboard"), ("employee", "employee_dashboard")]:
+            with self.subTest(role=role):
+                response = self.client.post(reverse("demo_enter", args=[role]))
+                self.assertRedirects(response, reverse(target), fetch_redirect_response=False)
+                self.assertEqual(self.client.get(reverse(target)).status_code, 200)
+
+    def test_switching_roles_with_a_stale_page_still_works(self):
+        # Reproduces the bug: real CSRF checks, enter one role, then click another
+        # button on a page restored from history (no fresh token).
+        client = self.client_class(enforce_csrf_checks=True)
+        client.post(reverse("demo_enter", args=["admin"]))
+        response = client.post(reverse("demo_enter", args=["manager"]))
+        self.assertRedirects(response, reverse("manager_dashboard"), fetch_redirect_response=False)
+
+    def test_entry_needs_post_and_a_known_role(self):
+        self.assertEqual(self.client.get(reverse("demo_enter", args=["admin"])).status_code, 405)
+        self.assertEqual(self.client.post(reverse("demo_enter", args=["root"])).status_code, 404)
+
+    def test_demo_buttons_do_not_embed_the_password(self):
+        page = self.client.get(reverse("demo")).content.decode()
+        self.assertIn(reverse("demo_enter", args=["manager"]), page)
+        self.assertNotIn('name="password"', page)
+
+    def test_home_and_login_pages_are_not_cached(self):
+        for name in ["role_select", "demo", "employee_login"]:
+            with self.subTest(page=name):
+                self.assertIn("no-store", self.client.get(reverse(name))["Cache-Control"])
+
+
+class DemoEnterOffTests(TestCase):
+    def test_entry_does_not_exist_when_demo_is_off(self):
+        self.assertEqual(self.client.post(reverse("demo_enter", args=["admin"])).status_code, 404)
+
+
+class CsrfFailurePageTests(TestCase):
+    def test_expired_form_shows_friendly_page(self):
+        client = self.client_class(enforce_csrf_checks=True)
+        response = client.post(reverse("employee_login"), {"employee_no": "x", "password": "y"})
+        self.assertEqual(response.status_code, 403)
+        self.assertContains(response, "This page was out of date", status_code=403)

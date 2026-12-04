@@ -6,6 +6,7 @@ from . import attendance_views, export_views, leave_views, views
 urlpatterns = [
     path("", views.role_select, name="role_select"),
     path("demo/", views.demo_page, name="demo"),
+    path("demo/enter/<str:role>/", views.demo_enter, name="demo_enter"),
     path("logout/", views.user_logout, name="logout"),
     path("healthz/", views.health_check, name="health_check"),
 

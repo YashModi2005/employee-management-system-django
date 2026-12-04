@@ -91,10 +91,7 @@
       <span class="demo-switch">
         Switch to
         {% for account in demo_accounts %}{% if account.username != demo_account.username %}
-          <form method="post" action="{% url account.login_url %}" class="d-inline">
-            {% csrf_token %}
-            <input type="hidden" name="{{ account.field }}" value="{{ account.username }}">
-            <input type="hidden" name="password" value="{{ demo_password }}">
+          <form method="post" action="{% url 'demo_enter' account.role|lower %}" class="d-inline">
             <button type="submit" class="demo-chip">{{ account.role }}</button>
           </form>
         {% endif %}{% endfor %}

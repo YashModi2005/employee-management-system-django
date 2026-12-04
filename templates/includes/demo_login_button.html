@@ -1,8 +1,5 @@
-{% comment %}One-click sign-in as a public demo account. Expects `account` (from employees.demo.DEMO_ACCOUNTS) and `demo_password`.{% endcomment %}
-<form method="post" action="{% url account.login_url %}" class="m-0">
-  {% csrf_token %}
-  <input type="hidden" name="{{ account.field }}" value="{{ account.username }}">
-  <input type="hidden" name="password" value="{{ demo_password }}">
+{% comment %}One-click entry to a public demo role. Expects `account` (from employees.demo.DEMO_ACCOUNTS).{% endcomment %}
+<form method="post" action="{% url 'demo_enter' account.role|lower %}" class="m-0">
   <button class="btn {{ btn_class|default:'btn-ghost' }} w-100" type="submit">
     <i class="bi {{ account.icon }}"></i>{{ label|default:"Try as" }} {{ account.role }} <i class="bi bi-arrow-right"></i>
   </button>
