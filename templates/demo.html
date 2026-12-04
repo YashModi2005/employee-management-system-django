@@ -1,0 +1,54 @@
+{% extends 'base.html' %}
+{% block title %}Live demo{% endblock %}
+
+{% block content %}
+<header class="text-center mb-5">
+  <span class="eyebrow reveal">Live demo</span>
+  <h1 class="display-hero fs-1 word-reveal" style="font-size:clamp(2.4rem,5vw,4rem)">See it working,<br>from every side.</h1>
+  <p class="hero-lead mx-auto reveal">Pick a role and you're in — no sign-up. A sample company with people, leave and
+    attendance is ready to explore. Everything resets every day.</p>
+</header>
+
+<div class="row g-4 mb-4">
+  {% for account in demo_accounts %}
+  <div class="col-lg-4 reveal">
+    <div class="glass demo-role-card lift spotlight {% if forloop.first %}stat-accent{% endif %}">
+      <span class="login-icon"><i class="bi {{ account.icon }}"></i></span>
+      <h2 class="h4 fw-normal mb-1">{{ account.role }}</h2>
+      <p class="text-muted small mb-3">{{ account.blurb }}</p>
+      <ul>
+        {% if account.role == "Admin" %}
+          <li><i class="bi bi-check2"></i>Company dashboard and charts</li>
+          <li><i class="bi bi-check2"></i>Add departments, managers, employees</li>
+          <li><i class="bi bi-check2"></i>Approve leave across all teams</li>
+          <li><i class="bi bi-check2"></i>Export everything to Excel</li>
+        {% elif account.role == "Manager" %}
+          <li><i class="bi bi-check2"></i>Review pending leave requests</li>
+          <li><i class="bi bi-check2"></i>See who's in, on leave or absent</li>
+          <li><i class="bi bi-check2"></i>Add and edit your team</li>
+          <li><i class="bi bi-check2"></i>Export team attendance</li>
+        {% else %}
+          <li><i class="bi bi-check2"></i>Check in and out for the day</li>
+          <li><i class="bi bi-check2"></i>Apply for leave, track your balance</li>
+          <li><i class="bi bi-check2"></i>See your attendance history</li>
+          <li><i class="bi bi-check2"></i>Your profile and salary</li>
+        {% endif %}
+      </ul>
+      <div class="mt-auto">
+        {% if forloop.first %}
+          {% include "includes/demo_login_button.html" with btn_class="btn-coral" label="Enter as" %}
+        {% else %}
+          {% include "includes/demo_login_button.html" with btn_class="btn-cream" label="Enter as" %}
+        {% endif %}
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+
+<p class="text-center text-faint small reveal">
+  Prefer typing? Every demo login uses the password <code class="demo-code">{{ demo_password }}</code>
+  (usernames: {% for a in demo_accounts %}<code class="demo-code">{{ a.username }}</code>{% if not forloop.last %}, {% endif %}{% endfor %}).
+  Please don't enter real personal information.
+</p>
+{% endblock %}

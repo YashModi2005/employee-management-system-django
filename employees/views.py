@@ -77,6 +77,13 @@ def role_select(request):
     return render(request, "role_select.html")
 
 
+def demo_page(request):
+    """Pick a role to explore the public demo (only exists when demo mode is on)."""
+    if not demo.demo_mode_on():
+        raise Http404
+    return render(request, "demo.html")
+
+
 def health_check(request):
     """For Docker / load balancers: 200 if the app and database respond, else 503."""
     try:

@@ -21,7 +21,7 @@
     <div class="container-xl">
       <nav class="navbar navbar-expand-lg p-0">
         <div class="topbar-inner glass w-100">
-          <a class="brand" href="{% url 'role_select' %}">
+          <a class="brand" href="{% if user.is_authenticated %}{% url home_url_name %}{% else %}{% url 'role_select' %}{% endif %}">
             <span class="brand-mark"><i class="bi bi-people-fill"></i></span>
             <span>EMS</span>
           </a>
@@ -60,7 +60,9 @@
             </button>
             <ul class="dropdown-menu dropdown-menu-end">
               <li><h6 class="dropdown-header">{{ user.get_full_name|default:user.username }}</h6></li>
+              {% if not demo_account %}
               <li><a class="dropdown-item" href="{% url 'password_change' %}"><i class="bi bi-key me-2"></i>Change password</a></li>
+              {% endif %}
               <li><hr class="dropdown-divider"></li>
               <li>
                 <form method="post" action="{% url 'logout' %}">
@@ -82,11 +84,24 @@
   </header>
   {% endwith %}
 
-  {% if demo_mode %}
+  {% if demo_account %}
   <div class="container-xl">
     <div class="demo-banner">
-      <i class="bi bi-stars"></i>
-      <span><strong>Demo site</strong> with sample data — it resets every day. Please don't enter real personal information.</span>
+      <span><i class="bi bi-stars me-1"></i><strong>Demo</strong> · exploring as {{ demo_account.role }} with sample data that resets daily.</span>
+      <span class="demo-switch">
+        Switch to
+        {% for account in demo_accounts %}{% if account.username != demo_account.username %}
+          <form method="post" action="{% url account.login_url %}" class="d-inline">
+            {% csrf_token %}
+            <input type="hidden" name="{{ account.field }}" value="{{ account.username }}">
+            <input type="hidden" name="password" value="{{ demo_password }}">
+            <button type="submit" class="demo-chip">{{ account.role }}</button>
+          </form>
+        {% endif %}{% endfor %}
+        <form method="post" action="{% url 'logout' %}" class="d-inline">
+          {% csrf_token %}<button type="submit" class="demo-chip demo-exit">Exit demo</button>
+        </form>
+      </span>
     </div>
   </div>
   {% endif %}

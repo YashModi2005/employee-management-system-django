@@ -687,6 +687,10 @@ class DemoOffTests(TestCase):
     def test_reset_url_is_hidden_when_off(self):
         self.assertEqual(self.client.get(reverse("reset_demo")).status_code, 404)
 
+    def test_demo_page_and_button_hidden_when_off(self):
+        self.assertEqual(self.client.get(reverse("demo")).status_code, 404)
+        self.assertNotContains(self.client.get(reverse("role_select")), "Try the live demo")
+
 
 @override_settings(DEMO_MODE=True, CRON_SECRET="test-cron-secret")
 class DemoModeTests(TestCase):
@@ -750,9 +754,42 @@ class DemoModeTests(TestCase):
         })
         self.assertTrue(User.objects.get(username="DEMO001").check_password(demo_module.DEMO_PASSWORD))
 
-    def test_demo_logins_are_shown(self):
-        self.assertContains(self.client.get(reverse("role_select")), "Live demo")
-        self.assertContains(self.client.get(reverse("manager_login")), "demo_manager")
+    def test_landing_has_one_demo_button_and_demo_page_lists_roles(self):
+        landing = self.client.get(reverse("role_select"))
+        self.assertContains(landing, f'href="{reverse("demo")}"')
+        self.assertNotContains(landing, demo_module.DEMO_PASSWORD)  # credentials only on the demo page
+        demo_page = self.client.get(reverse("demo"))
+        for account in demo_module.DEMO_ACCOUNTS:
+            self.assertContains(demo_page, account["username"])
+
+    def test_sign_in_pages_look_normal(self):
+        for name in ["employee_login", "manager_login", "admin_login"]:
+            with self.subTest(page=name):
+                self.assertNotContains(self.client.get(reverse(name)), demo_module.DEMO_PASSWORD)
+
+    def test_banner_only_inside_a_demo_session(self):
+        self.assertNotContains(self.client.get(reverse("role_select")), "exploring as")
+        self.client.force_login(self.keeper, backend="django.contrib.auth.backends.ModelBackend")
+        self.assertNotContains(self.client.get(reverse("admin_dashboard")), "exploring as")
+        self.client.logout()
+        self.demo_login(1)
+        page = self.client.get(reverse("manager_dashboard"))
+        self.assertContains(page, "exploring as Manager")
+        self.assertContains(page, "Exit demo")
+        self.assertNotContains(page, reverse("password_change"))
+
+    def test_demo_accounts_show_lock_instead_of_buttons(self):
+        self.demo_login(0)
+        page = self.client.get(reverse("admin_dashboard")).content.decode()
+        demo_employee = EmployeeProfile.objects.get(employee_no="DEMO001")
+        self.assertNotIn(reverse("delete_employee", args=[demo_employee.pk]), page)
+        self.assertIn("Demo account", page)
+
+    def test_signed_in_home_offers_dashboard(self):
+        self.demo_login(2)
+        landing = self.client.get(reverse("role_select"))
+        self.assertContains(landing, "Go to your dashboard")
+        self.assertContains(landing, f'href="{reverse("employee_dashboard")}"')
 
     def test_reset_url_requires_the_cron_secret(self):
         self.assertEqual(self.client.get(reverse("reset_demo")).status_code, 401)
